@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>雪掘り管理</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0050c8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --border: #9ca8b8;
+    --border-strong: #5a6880;
+    --accent: #0050c8;
+    --accent2: #003d99;
+    --snow: #0a1f3d;
+    --text: #0a1628;
+    --muted: #3d4a5f;
+    --danger: #c81e1e;
+    --success: #0a7a2e;
+    --warn: #a35a00;
+    --money: #5b1d9e;
+    --money2: #7c3aed;
+    --input-bg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; font-weight: 500; }
+
+  .header { background: linear-gradient(135deg, #ffffff 0%, #e8eef5 100%); border-bottom: 2px solid var(--border-strong); padding: 14px 16px 10px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .snow-icon { font-size: 22px; }
+  .header-title { font-size: 19px; font-weight: 800; color: var(--snow); }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 1px; font-weight: 600; }
+  .tabs { display: flex; gap: 5px; overflow-x: auto; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 1; min-width: 60px; padding: 9px 2px; background: #ffffff; border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 12px; font-family: inherit; font-weight: 700; cursor: pointer; transition: all 0.15s; text-align: center; white-space: nowrap; }
+  .tab.active { background: var(--accent); border-color: var(--accent2); color: #ffffff; box-shadow: 0 2px 6px rgba(0,61,153,0.4); }
+
+  .content { padding: 14px; max-width: 480px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(10,22,40,0.06); }
+  .card-title { font-size: 13px; font-weight: 800; color: var(--snow); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+
+  .form-group { margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: var(--snow); margin-bottom: 5px; }
+  input, select, textarea { width: 100%; background: var(--input-bg); border: 2px solid var(--border); border-radius: 9px; padding: 12px 13px; color: var(--text); font-size: 16px; font-weight: 600; font-family: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none; appearance: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,80,200,0.2); }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230a1628' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; padding-right: 36px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .toggle-group { display: flex; gap: 6px; background: #e8eef5; border: 2px solid var(--border); border-radius: 9px; padding: 4px; }
+  .toggle-opt { flex: 1; padding: 10px 4px; text-align: center; border-radius: 7px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .toggle-opt.active { background: var(--accent); color: #ffffff; font-weight: 800; box-shadow: 0 2px 4px rgba(0,61,153,0.3); }
+
+  .time-calc { background: #e8eef5; border: 2px solid var(--border); border-radius: 9px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; }
+  .time-calc-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .time-calc-value { font-size: 22px; font-weight: 800; color: var(--accent2); font-family: 'DM Mono', monospace; }
+
+  .btn { width: 100%; padding: 14px; border: none; border-radius: 11px; font-size: 16px; font-family: inherit; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 3px 8px rgba(0,61,153,0.4); border: 2px solid var(--accent2); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-danger { background: #ffffff; color: var(--danger); border: 2px solid var(--danger); }
+  .btn-ghost { background: #ffffff; color: var(--text); border: 2px solid var(--border); font-size: 14px; padding: 11px; font-weight: 700; }
+  .btn-sm { width: auto; padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+
+  .record-item { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 13px 14px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.15s; box-shadow: 0 1px 3px rgba(10,22,40,0.05); }
+  .record-item:active { border-color: var(--accent); }
+  .record-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .record-date { font-size: 14px; font-weight: 800; color: var(--accent2); font-family: 'DM Mono', monospace; }
+  .record-hours { font-size: 17px; font-weight: 800; color: var(--success); font-family: 'DM Mono', monospace; }
+  .record-meta { font-size: 13px; color: var(--text); font-weight: 600; }
+  .record-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .tag { font-size: 12px; padding: 4px 9px; border-radius: 20px; font-weight: 700; border: 1.5px solid; }
+  .tag-blue { background: #d4e4fa; color: #003d99; border-color: #003d99; }
+  .tag-teal { background: #cfeaf2; color: #006b80; border-color: #006b80; }
+  .tag-green { background: #d1f0dc; color: #0a7a2e; border-color: #0a7a2e; }
+  .tag-purple { background: #e8dcf7; color: #5b1d9e; border-color: #5b1d9e; }
+  .tag-warn { background: #fce8cc; color: #8a4a00; border-color: #8a4a00; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; box-shadow: 0 1px 3px rgba(10,22,40,0.05); }
+  .stat-value { font-size: 24px; font-weight: 800; font-family: 'DM Mono', monospace; color: var(--accent2); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 700; }
+
+  .data-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1.5px solid var(--border); gap: 10px; }
+  .data-row:last-child { border-bottom: none; }
+  .data-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .data-right { text-align: right; flex-shrink: 0; }
+  .data-money { font-size: 17px; font-weight: 800; color: var(--money); font-family: 'DM Mono', monospace; }
+  .data-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  .worker-item { background: #f7faff; border: 2px solid var(--border); border-radius: 11px; padding: 13px; margin-bottom: 9px; cursor: pointer; }
+  .worker-item:active { border-color: var(--accent); }
+  .worker-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .worker-item-name { font-size: 16px; font-weight: 800; color: var(--snow); }
+  .worker-rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rate-box { background: #ffffff; border: 2px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+  .rate-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 700; }
+  .rate-value { font-size: 15px; font-weight: 800; color: var(--money); font-family: 'DM Mono', monospace; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,22,40,0.5); z-index: 200; align-items: flex-end; backdrop-filter: blur(2px); }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 2px solid var(--border-strong); border-radius: 20px 20px 0 0; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px; animation: slideUp 0.22s ease; }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-size: 17px; font-weight: 800; color: var(--snow); }
+  .close-btn { background: #e8eef5; border: 2px solid var(--border); color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-icon { font-size: 44px; margin-bottom: 10px; opacity: 0.6; }
+  .empty-text { font-size: 14px; line-height: 1.6; font-weight: 600; }
+
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--success); color: #ffffff; padding: 12px 24px; border-radius: 30px; font-size: 15px; font-weight: 800; opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap; box-shadow: 0 4px 12px rgba(10,22,40,0.25); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .month-nav { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 2px solid var(--border); border-radius: 11px; padding: 11px 14px; margin-bottom: 12px; }
+  .month-btn { background: #e8eef5; border: 2px solid var(--border); color: var(--text); font-size: 20px; font-weight: 800; cursor: pointer; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .month-label { font-size: 16px; font-weight: 800; font-family: 'DM Mono', monospace; color: var(--accent2); }
+
+  .total-bar { background: #e8dcf7; border: 2px solid var(--money); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .total-label { font-size: 13px; color: var(--money); font-weight: 800; }
+  .total-value { font-size: 24px; font-weight: 800; color: var(--money); font-family: 'DM Mono', monospace; }
+  .total-bar.billing { background: #d4e4fa; border-color: var(--accent2); }
+  .total-bar.billing .total-label { color: var(--accent2); }
+  .total-bar.billing .total-value { color: var(--accent2); }
+
+  /* Group input member */
+  .g-member { background: #f7faff; border: 2px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; transition: border-color 0.15s; }
+  .g-member.checked { border-color: var(--accent); background: #e8f0fc; }
+  .g-member-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .g-check { width: 22px; height: 22px; border: 2px solid var(--border-strong); border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; font-weight: 900; color: transparent; }
+  .g-member.checked .g-check { background: var(--accent); border-color: var(--accent2); color: #fff; }
+  .g-name { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
+  .g-rate-hint { font-size: 12px; color: var(--muted); font-weight: 600; font-family: 'DM Mono', monospace; }
+  .g-details { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border); display: none; }
+  .g-member.checked .g-details { display: block; }
+  .g-details .row2 { margin-top: 4px; }
+  .g-details label { font-size: 12px; margin-bottom: 4px; }
+  .g-details input, .g-details .toggle-group { font-size: 14px; }
+  .g-details .toggle-opt { padding: 7px 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="snow-icon">❄️</span>
+    <div>
+      <div class="header-title">雪掘り管理</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-input">✏️ 入力</button>
+    <button class="tab" id="tab-records">📋 記録</button>
+    <button class="tab" id="tab-stats">📊 集計</button>
+    <button class="tab" id="tab-backup">💾 履歴</button>
+    <button class="tab" id="tab-trash">🗑 ゴミ箱</button>
+    <button class="tab" id="tab-settings">⚙️ 設定</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="page active" id="page-input">
+    <div class="card" style="padding: 10px;">
+      <div class="toggle-group">
+        <div class="toggle-opt active" id="mode-single">👤 1人ずつ入力</div>
+        <div class="toggle-opt" id="mode-group">👥 グループ入力</div>
+      </div>
+    </div>
+
+    <div id="mode-single-content">
+    <div class="card">
+      <div class="card-title">📅 基本情報</div>
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="inp-date">
+      </div>
+      <div class="form-group">
+        <label>作業員名</label>
+        <select id="inp-worker" onchange="autoFillHourlyRate()">
+          <option value="">選択してください</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>時給区分</label>
+        <div class="toggle-group">
+          <div class="toggle-opt active" data-rate="base" onclick="toggleRate(this)">基本時給</div>
+          <div class="toggle-opt" data-rate="special" onclick="toggleRate(this)">特別時給</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>時給（円）※自動入力・手動変更もOK</label>
+        <input type="number" id="inp-hourlyRate" min="0" placeholder="作業員を選択すると自動入力">
+      </div>
+      <div class="form-group">
+        <label>人数</label>
+        <input type="number" id="inp-workers" min="1" value="1" placeholder="1">
+      </div>
+      <div class="row2">
+        <div class="form-group">
+          <label>請求相手</label>
+          <input type="text" id="inp-client" placeholder="例: 田中">
+        </div>
+        <div class="form-group">
+          <label>現場名</label>
+          <input type="text" id="inp-site" placeholder="例: 田中邸" oninput="autoFillSiteRate('inp-site', 'inp-clientRate')">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>請求単価（円/時）※空欄の場合は時給×人数で計算</label>
+        <input type="number" id="inp-clientRate" placeholder="空欄OK" min="0">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱ 作業時間</div>
+      <div class="row2">
+        <div class="form-group">
+          <label>開始時間</label>
+          <input type="time" id="inp-start" oninput="calcTime()">
+        </div>
+        <div class="form-group">
+          <label>終了時間</label>
+          <input type="time" id="inp-end" oninput="calcTime()">
+        </div>
+      </div>
+      <div class="time-calc">
+        <span class="time-calc-label">作業時間</span>
+        <span class="time-calc-value" id="calc-time">––</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 備考メモ</div>
+      <div class="form-group" style="margin-bottom:0">
+        <textarea id="inp-memo" rows="3" placeholder="自由メモ..." style="resize:none"></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveRecord()">💾 保存する</button>
+    <div style="height:30px"></div>
+    </div><!-- /mode-single-content -->
+
+    <div id="mode-group-content" style="display: none;">
+      <div class="card">
+        <div class="card-title">📅 共通情報</div>
+        <div class="form-group">
+          <label>日付</label>
+          <input type="date" id="g-date">
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label>請求相手</label>
+            <input type="text" id="g-client" placeholder="例: 田中">
+          </div>
+          <div class="form-group">
+            <label>現場名</label>
+            <input type="text" id="g-site" placeholder="例: 田中邸" oninput="autoFillSiteRate('g-site', 'g-clientRate')">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>請求単価（円/時）※現場名から自動入力</label>
+          <input type="number" id="g-clientRate" placeholder="空欄OK" min="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⏱ 作業時間（共通）</div>
+        <div class="row2">
+          <div class="form-group">
+            <label>開始時間</label>
+            <input type="time" id="g-start" oninput="calcGroupTime()">
+          </div>
+          <div class="form-group">
+            <label>終了時間</label>
+            <input type="time" id="g-end" oninput="calcGroupTime()">
+          </div>
+        </div>
+        <div class="time-calc">
+          <span class="time-calc-label">作業時間</span>
+          <span class="time-calc-value" id="g-calc-time">––</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 参加メンバー</div>
+        <div id="g-members-list" style="margin-top: 4px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 備考メモ（共通）</div>
+        <div class="form-group" style="margin-bottom:0">
+          <textarea id="g-memo" rows="2" placeholder="自由メモ..." style="resize:none"></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveGroupRecords()">💾 一括保存する</button>
+      <div style="height:30px"></div>
+    </div><!-- /mode-group-content -->
+  </div><!-- /page-input -->
+
+  <div class="page" id="page-records">
+    <div class="month-nav">
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+      <span class="month-label" id="month-label"></span>
+      <button class="month-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div id="records-list"></div>
+  </div>
+
+  <div class="page" id="page-stats">
+    <div class="month-nav">
+      <button class="month-btn" onclick="changeStatsMonth(-1)">‹</button>
+      <span class="month-label" id="stats-month-label"></span>
+      <button class="month-btn" onclick="changeStatsMonth(1)">›</button>
+    </div>
+
+    <div class="stats-grid" id="stats-summary"></div>
+
+    <div class="total-bar">
+      <div>
+        <div class="total-label">💰 合計給料</div>
+        <div class="data-sub" id="total-hours-sub">––</div>
+      </div>
+      <div class="total-value" id="total-salary">¥0</div>
+    </div>
+
+    <div class="total-bar billing">
+      <div>
+        <div class="total-label">💴 合計請求額</div>
+        <div class="data-sub">請求相手への合計</div>
+      </div>
+      <div class="total-value" id="total-billing">¥0</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👤 作業員別 給料</div>
+      <div id="person-rows"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📍 現場別 集計</div>
+      <div id="site-rows"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💴 請求相手別 請求額</div>
+      <div id="client-rows"></div>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+
+  <div class="page" id="page-backup">
+    <div class="card" style="background: linear-gradient(135deg, #d4e4fa, #e8eef5); border-color: var(--accent2);">
+      <div style="font-size: 13px; color: var(--accent2); line-height: 1.6; font-weight: 600;">
+        💡 記録を保存・編集・削除するたびに自動で復元ポイントが作成されます。<br>
+        直近30件を保持、古いものから自動削除されます。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>☁️ ファイルに手動バックアップ</span>
+      </div>
+      <div id="backup-status" style="font-size: 13px; color: var(--muted); margin-bottom: 12px; font-weight: 600;">
+        前回バックアップ: まだありません
+      </div>
+      <button class="btn btn-primary" id="btn-backup-now" style="margin-bottom: 8px">📤 今すぐバックアップ</button>
+      <button class="btn btn-ghost" id="btn-import-backup">📥 ファイルから復元</button>
+      <input type="file" id="import-file-2" accept=".json" style="display:none" onchange="handleImport(event)">
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 復元ポイント（アプリ内履歴）</div>
+      <div id="snapshot-list"></div>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+
+  <div class="page" id="page-trash">
+    <div class="card" style="background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(251,191,36,0.02)); border-color: rgba(251,191,36,0.2);">
+      <div style="font-size: 12px; color: var(--warn); line-height: 1.6;">
+        ℹ️ 削除した記録は100日間ここに保管されます。<br>
+        100日を過ぎると自動的に完全削除されます。
+      </div>
+    </div>
+    <div id="trash-list"></div>
+    <div style="height:30px"></div>
+  </div>
+
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="card-title">
+        <span>👥 作業員管理</span>
+        <button class="btn btn-sm btn-primary" onclick="openWorkerModal()">+ 追加</button>
+      </div>
+      <div id="workers-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 データ管理</div>
+      <button class="btn btn-ghost" id="btn-export" style="margin-bottom:8px">📤 データをエクスポート</button>
+      <button class="btn btn-ghost" id="btn-import" style="margin-bottom:8px">📥 データをインポート</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">
+      <button class="btn btn-danger" onclick="clearAllData()">🗑 全データを削除</button>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">✏️ 記録を編集</span>
+      <button class="close-btn" onclick="closeModal('edit-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>日付</label>
+      <input type="date" id="edit-date">
+    </div>
+    <div class="form-group">
+      <label>作業員名</label>
+      <select id="edit-worker" onchange="autoFillEditHourlyRate()"></select>
+    </div>
+    <div class="form-group">
+      <label>時給区分</label>
+      <div class="toggle-group">
+        <div class="toggle-opt" data-rate="base" onclick="toggleEditRate(this)">基本時給</div>
+        <div class="toggle-opt" data-rate="special" onclick="toggleEditRate(this)">特別時給</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>時給（円）※手動変更OK</label>
+      <input type="number" id="edit-hourlyRate" min="0">
+    </div>
+    <div class="form-group">
+      <label>人数</label>
+      <input type="number" id="edit-workers" min="1">
+    </div>
+    <div class="row2">
+      <div class="form-group">
+        <label>請求相手</label>
+        <input type="text" id="edit-client">
+      </div>
+      <div class="form-group">
+        <label>現場名</label>
+        <input type="text" id="edit-site">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>請求単価（円/時）※空欄の場合は時給×人数で計算</label>
+      <input type="number" id="edit-clientRate" min="0" placeholder="空欄OK">
+    </div>
+    <div class="row2">
+      <div class="form-group">
+        <label>開始時間</label>
+        <input type="time" id="edit-start" oninput="calcEditTime()">
+      </div>
+      <div class="form-group">
+        <label>終了時間</label>
+        <input type="time" id="edit-end" oninput="calcEditTime()">
+      </div>
+    </div>
+    <div class="time-calc" style="margin-bottom:14px">
+      <span class="time-calc-label">作業時間</span>
+      <span class="time-calc-value" id="edit-calc-time">––</span>
+    </div>
+    <div class="form-group">
+      <label>備考メモ</label>
+      <textarea id="edit-memo" rows="2" style="resize:none"></textarea>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:10px" onclick="updateRecord()">💾 更新する</button>
+    <button class="btn btn-danger" onclick="deleteRecord()">🗑 この記録を削除</button>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="worker-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="worker-modal-title">👤 作業員を追加</span>
+      <button class="close-btn" onclick="closeModal('worker-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>作業員名</label>
+      <input type="text" id="worker-name" placeholder="例: 佐藤">
+    </div>
+    <div class="row2">
+      <div class="form-group">
+        <label>基本時給（円）</label>
+        <input type="number" id="worker-baseRate" min="0" placeholder="例: 1500">
+      </div>
+      <div class="form-group">
+        <label>特別時給（円）</label>
+        <input type="number" id="worker-specialRate" min="0" placeholder="例: 2000">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:10px" onclick="saveWorker()">💾 保存する</button>
+    <button class="btn btn-danger" id="worker-delete-btn" style="display:none" onclick="deleteWorker()">🗑 この作業員を削除</button>
+    <div style="height:10px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="error-display" style="display:none; position:fixed; top:0; left:0; right:0; background:#c81e1e; color:#fff; padding:12px; font-size:12px; z-index:9999; font-family:monospace; max-height:50vh; overflow-y:auto; white-space:pre-wrap; word-break:break-all;"></div>
+
+<script>
+// エラーを画面に表示
+window.addEventListener('error', function(e) {
+  const d = document.getElementById('error-display');
+  if (d) {
+    d.style.display = 'block';
+    d.textContent = '⚠️ エラー発生:\n' + e.message + '\n場所: ' + (e.filename || '') + ':' + e.lineno + ':' + e.colno + '\n\n(このメッセージを写真に撮って開発者に送ってください)\n\nタップで閉じる';
+    d.addEventListener('click', function() { d.style.display = 'none'; });
+  }
+});
+</script>
+
+<script>
+const STORAGE_KEY = 'yukihori_data_v2';
+const SNAPSHOT_KEY = 'yukihori_snapshots_v1';
+const BACKUP_META_KEY = 'yukihori_backup_meta_v1';
+const TRASH_RETENTION_DAYS = 100;
+const MAX_SNAPSHOTS = 30;
+
+let state = { workers: [], records: [], trash: [] };
+let snapshots = [];
+let groupMemberState = {}; // { workerId: { checked, rateType, count, hourlyRate } }
+let editingRecordId = null;
+let editingWorkerId = null;
+let currentRateType = 'base';
+let editCurrentRateType = 'base';
+let currentMonth = new Date();
+let statsMonth = new Date();
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) {
+      state = JSON.parse(d);
+      if (!state.workers) state.workers = [];
+      if (!state.records) state.records = [];
+      if (!state.trash) state.trash = [];
+    }
+  } catch { state = { workers: [], records: [], trash: [] }; }
+
+  try {
+    const s = localStorage.getItem(SNAPSHOT_KEY);
+    snapshots = s ? JSON.parse(s) : [];
+    if (!Array.isArray(snapshots)) snapshots = [];
+  } catch { snapshots = []; }
+
+  // 100日経過したゴミ箱の記録を完全削除
+  cleanupTrash();
+
+  // v1からの移行
+  try {
+    const oldData = localStorage.getItem('yukihori_records_v1');
+    if (oldData && state.records.length === 0 && state.workers.length === 0) {
+      const oldRecords = JSON.parse(oldData);
+      if (Array.isArray(oldRecords) && oldRecords.length > 0) {
+        const names = [...new Set(oldRecords.map(r => r.worker).filter(Boolean))];
+        names.forEach(name => {
+          state.workers.push({
+            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+            name, baseRate: 0, specialRate: 0
+          });
+        });
+        oldRecords.forEach(r => {
+          const w = state.workers.find(x => x.name === r.worker);
+          state.records.push({
+            id: r.id, date: r.date,
+            workerId: w ? w.id : null, workerName: r.worker,
+            rateType: 'base',
+            client: r.client || '', site: r.site || '',
+            clientRate: 0, start: r.start, end: r.end,
+            memo: r.memo || '', minutes: r.minutes || 0
+          });
+        });
+        saveData();
+      }
+    }
+  } catch(e) {}
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function saveSnapshots() { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshots)); }
+
+function createSnapshot(action) {
+  const snap = {
+    id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    at: new Date().toISOString(),
+    action: action || '自動保存',
+    recordCount: state.records.length,
+    data: JSON.stringify(state)
+  };
+  snapshots.unshift(snap);
+  if (snapshots.length > MAX_SNAPSHOTS) {
+    snapshots = snapshots.slice(0, MAX_SNAPSHOTS);
+  }
+  saveSnapshots();
+}
+
+function restoreSnapshot(id) {
+  const snap = snapshots.find(s => s.id === id);
+  if (!snap) return;
+  const at = formatSnapshotTime(snap.at);
+  if (!confirm(`${at}の状態に復元しますか？\n\n現在のデータは上書きされます。\n（復元前の状態は自動で復元ポイントに記録されます）`)) return;
+  // 復元前の現状を保存
+  createSnapshot('復元前の状態');
+  try {
+    const restored = JSON.parse(snap.data);
+    state = restored;
+    if (!state.workers) state.workers = [];
+    if (!state.records) state.records = [];
+    if (!state.trash) state.trash = [];
+    saveData();
+    populateWorkerSelects();
+    renderRecords();
+    renderStats();
+    renderWorkersSettings();
+    renderTrash();
+    renderBackup();
+    showToast('↩️ 復元しました');
+  } catch {
+    showToast('⚠️ 復元に失敗しました', '#c81e1e');
+  }
+}
+
+function deleteSnapshot(id) {
+  if (!confirm('この復元ポイントを削除しますか？')) return;
+  snapshots = snapshots.filter(s => s.id !== id);
+  saveSnapshots();
+  renderBackup();
+  showToast('🗑 削除しました', '#c81e1e');
+}
+
+function formatSnapshotTime(iso) {
+  const d = new Date(iso);
+  const mo = (d.getMonth() + 1).toString().padStart(2, '0');
+  const day = d.getDate().toString().padStart(2, '0');
+  const hh = d.getHours().toString().padStart(2, '0');
+  const mm = d.getMinutes().toString().padStart(2, '0');
+  const weekdays = ['日','月','火','水','木','金','土'];
+  const wd = weekdays[d.getDay()];
+  return `${d.getFullYear()}/${mo}/${day}(${wd}) ${hh}:${mm}`;
+}
+
+function renderBackup() {
+  // 前回バックアップ表示
+  const meta = getBackupMeta();
+  const statusEl = document.getElementById('backup-status');
+  if (statusEl) {
+    if (meta && meta.lastBackup) {
+      const diffDays = Math.floor((Date.now() - new Date(meta.lastBackup).getTime()) / (24*60*60*1000));
+      const warnStyle = diffDays >= 7 ? 'color: var(--warn); font-weight: 700;' : '';
+      statusEl.innerHTML = `<span style="${warnStyle}">前回バックアップ: ${formatSnapshotTime(meta.lastBackup)}（${diffDays}日前）</span>`;
+    } else {
+      statusEl.innerHTML = '<span style="color: var(--warn); font-weight: 700;">⚠️ バックアップ未実施</span>';
+    }
+  }
+
+  // スナップショット一覧
+  const container = document.getElementById('snapshot-list');
+  if (!container) return;
+  if (snapshots.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div class="empty-text">復元ポイントはまだありません<br>記録を保存すると自動で作成されます</div></div>`;
+    return;
+  }
+  container.innerHTML = snapshots.map(s => `
+    <div class="record-item" style="cursor: default">
+      <div class="record-top">
+        <div class="record-date">${formatSnapshotTime(s.at)}</div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--muted);">${s.recordCount}件</div>
+      </div>
+      <div class="record-meta">📝 ${esc(s.action)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-sm btn-primary" style="flex:1" onclick="restoreSnapshot('${s.id}')">↩️ この時点に復元</button>
+        <button class="btn btn-sm btn-danger" style="width:auto;padding:8px 12px" onclick="deleteSnapshot('${s.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getBackupMeta() {
+  try {
+    const d = localStorage.getItem(BACKUP_META_KEY);
+    return d ? JSON.parse(d) : null;
+  } catch { return null; }
+}
+function setBackupMeta(meta) {
+  localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+}
+
+function backupToFile() {
+  const payload = { exportedAt: new Date().toISOString(), state, snapshots };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2,'0')}-${now.getDate().toString().padStart(2,'0')}_${now.getHours().toString().padStart(2,'0')}${now.getMinutes().toString().padStart(2,'0')}`;
+  a.href = url;
+  a.download = `yukihori_backup_${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setBackupMeta({ lastBackup: new Date().toISOString() });
+  renderBackup();
+  showToast('📤 バックアップしました');
+}
+
+function checkBackupReminder() {
+  const meta = getBackupMeta();
+  if (!meta || !meta.lastBackup) {
+    // 初回：記録が5件以上あれば促す
+    if (state.records.length >= 5) {
+      setTimeout(() => {
+        if (confirm('💾 大切なデータのため、バックアップをおすすめします。\n\n今すぐ「履歴」タブでバックアップしますか？')) {
+          switchTab('backup');
+        }
+      }, 1000);
+    }
+    return;
+  }
+  const diffDays = Math.floor((Date.now() - new Date(meta.lastBackup).getTime()) / (24*60*60*1000));
+  if (diffDays >= 7) {
+    setTimeout(() => {
+      if (confirm(`💾 前回のバックアップから${diffDays}日経過しています。\n\n今すぐバックアップしますか？`)) {
+        switchTab('backup');
+      }
+    }, 1000);
+  }
+}
+
+function init() {
+  loadData();
+  setDefaultDate();
+  populateWorkerSelects();
+  renderRecords();
+  renderStats();
+  renderWorkersSettings();
+  updateMonthLabels();
+  checkBackupReminder();
+
+  // タブ
+  ['input','records','stats','backup','trash','settings'].forEach(tab => {
+    const btn = document.getElementById('tab-' + tab);
+    if (btn) btn.addEventListener('click', function() { switchTab(tab); });
+  });
+
+  // 入力モード切替
+  const mSingle = document.getElementById('mode-single');
+  const mGroup = document.getElementById('mode-group');
+  if (mSingle) mSingle.addEventListener('click', function() { switchInputMode('single'); });
+  if (mGroup) mGroup.addEventListener('click', function() { switchInputMode('group'); });
+
+  // バックアップ関連
+  const btnBackupNow = document.getElementById('btn-backup-now');
+  const btnImportBackup = document.getElementById('btn-import-backup');
+  const btnExport = document.getElementById('btn-export');
+  const btnImport = document.getElementById('btn-import');
+  if (btnBackupNow) btnBackupNow.addEventListener('click', backupToFile);
+  if (btnImportBackup) btnImportBackup.addEventListener('click', function() { document.getElementById('import-file-2').click(); });
+  if (btnExport) btnExport.addEventListener('click', exportData);
+  if (btnImport) btnImport.addEventListener('click', function() { document.getElementById('import-file').click(); });
+
+  // モーダルの背景クリックで閉じる
+  ['edit-modal','worker-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', function(e) {
+      if (e.target === this) closeModal(id);
+    });
+  });
+}
+
+function setDefaultDate() {
+  const today = new Date().toISOString().split('T')[0];
+  const el = document.getElementById('inp-date');
+  if (el) el.value = today;
+}
+
+function populateWorkerSelects() {
+  const sorted = getSortedWorkers();
+  ['inp-worker', 'edit-worker'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">選択してください</option>';
+    sorted.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w.id; opt.textContent = w.name;
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  });
+}
+
+// 作業員を使用頻度順にソート（最近＆よく使う人が上）
+function getSortedWorkers() {
+  const stats = {};
+  state.workers.forEach(w => { stats[w.id] = { count: 0, lastUsed: 0 }; });
+  state.records.forEach(r => {
+    if (!r.workerId || !stats[r.workerId]) return;
+    stats[r.workerId].count += 1;
+    const t = r.date ? new Date(r.date).getTime() : 0;
+    if (t > stats[r.workerId].lastUsed) stats[r.workerId].lastUsed = t;
+  });
+  return [...state.workers].sort((a, b) => {
+    const sa = stats[a.id], sb = stats[b.id];
+    // 最近使った順（30日以内の使用を優先）
+    if (sb.lastUsed !== sa.lastUsed) return sb.lastUsed - sa.lastUsed;
+    // 同じなら使用回数順
+    if (sb.count !== sa.count) return sb.count - sa.count;
+    // 同じなら登録順（元の順）
+    return 0;
+  });
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const page = document.getElementById('page-' + tab);
+  const btn = document.getElementById('tab-' + tab);
+  if (page) page.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (tab === 'records') renderRecords();
+  if (tab === 'stats') renderStats();
+  if (tab === 'trash') renderTrash();
+  if (tab === 'backup') renderBackup();
+  if (tab === 'settings') renderWorkersSettings();
+}
+
+function toggleRate(el) {
+  el.parentElement.querySelectorAll('.toggle-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  currentRateType = el.dataset.rate;
+  autoFillHourlyRate();
+}
+function toggleEditRate(el) {
+  el.parentElement.querySelectorAll('.toggle-opt').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  editCurrentRateType = el.dataset.rate;
+  autoFillEditHourlyRate();
+}
+
+function autoFillHourlyRate() {
+  const workerId = document.getElementById('inp-worker').value;
+  const w = state.workers.find(x => x.id === workerId);
+  if (!w) return;
+  const rate = currentRateType === 'special' ? w.specialRate : w.baseRate;
+  document.getElementById('inp-hourlyRate').value = rate || '';
+}
+
+function autoFillEditHourlyRate() {
+  const workerId = document.getElementById('edit-worker').value;
+  const w = state.workers.find(x => x.id === workerId);
+  if (!w) return;
+  const rate = editCurrentRateType === 'special' ? w.specialRate : w.baseRate;
+  document.getElementById('edit-hourlyRate').value = rate || '';
+}
+
+// ===== グループ入力 =====
+function switchInputMode(mode) {
+  const single = document.getElementById('mode-single');
+  const group = document.getElementById('mode-group');
+  const singleC = document.getElementById('mode-single-content');
+  const groupC = document.getElementById('mode-group-content');
+  if (mode === 'single') {
+    single.classList.add('active'); group.classList.remove('active');
+    singleC.style.display = ''; groupC.style.display = 'none';
+  } else {
+    group.classList.add('active'); single.classList.remove('active');
+    singleC.style.display = 'none'; groupC.style.display = '';
+    // 初期化
+    if (!document.getElementById('g-date').value) {
+      document.getElementById('g-date').value = new Date().toISOString().split('T')[0];
+    }
+    renderGroupMembers();
+  }
+}
+
+function renderGroupMembers() {
+  const container = document.getElementById('g-members-list');
+  if (!container) return;
+  if (state.workers.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">👷</div><div class="empty-text">作業員が登録されていません<br>「⚙️設定」から登録してください</div></div>`;
+    return;
+  }
+  const sorted = getSortedWorkers();
+  container.innerHTML = sorted.map(w => {
+    const s = groupMemberState[w.id] || { checked: false, rateType: 'base', count: 1, hourlyRate: w.baseRate || 0 };
+    groupMemberState[w.id] = s;
+    const rate = s.rateType === 'special' ? w.specialRate : w.baseRate;
+    return `
+      <div class="g-member ${s.checked ? 'checked' : ''}" id="g-mem-${w.id}">
+        <div class="g-member-head" onclick="toggleGroupMember('${w.id}')">
+          <div class="g-check">✓</div>
+          <div class="g-name">👷 ${esc(w.name)}</div>
+          <div class="g-rate-hint">基本¥${(w.baseRate||0).toLocaleString()} / 特別¥${(w.specialRate||0).toLocaleString()}</div>
+        </div>
+        <div class="g-details">
+          <div class="form-group">
+            <label>時給区分</label>
+            <div class="toggle-group">
+              <div class="toggle-opt ${s.rateType==='base'?'active':''}" onclick="setGroupRateType('${w.id}','base')">基本</div>
+              <div class="toggle-opt ${s.rateType==='special'?'active':''}" onclick="setGroupRateType('${w.id}','special')">特別</div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="form-group">
+              <label>時給（円）</label>
+              <input type="number" min="0" value="${s.hourlyRate || rate || ''}" onchange="setGroupField('${w.id}','hourlyRate',this.value)">
+            </div>
+            <div class="form-group">
+              <label>人数</label>
+              <input type="number" min="1" value="${s.count || 1}" onchange="setGroupField('${w.id}','count',this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleGroupMember(wid) {
+  const s = groupMemberState[wid];
+  if (!s) return;
+  s.checked = !s.checked;
+  if (s.checked) {
+    const w = state.workers.find(x => x.id === wid);
+    if (w && !s.hourlyRate) {
+      s.hourlyRate = s.rateType === 'special' ? w.specialRate : w.baseRate;
+    }
+  }
+  renderGroupMembers();
+}
+
+function setGroupRateType(wid, type) {
+  const s = groupMemberState[wid];
+  if (!s) return;
+  s.rateType = type;
+  const w = state.workers.find(x => x.id === wid);
+  if (w) s.hourlyRate = type === 'special' ? w.specialRate : w.baseRate;
+  renderGroupMembers();
+}
+
+function setGroupField(wid, field, value) {
+  const s = groupMemberState[wid];
+  if (!s) return;
+  const n = parseInt(value) || 0;
+  s[field] = n;
+}
+
+function calcGroupTime() {
+  const s = document.getElementById('g-start').value;
+  const e = document.getElementById('g-end').value;
+  document.getElementById('g-calc-time').textContent = computeMinutes(s, e);
+}
+
+function autoFillSiteRate(siteInputId, rateInputId) {
+  const siteName = document.getElementById(siteInputId).value.trim();
+  if (!siteName) return;
+  // 過去の記録から同じ現場名の最新単価を探す
+  const pastRecord = [...state.records].reverse().find(r => r.site === siteName && r.clientRate > 0);
+  if (pastRecord) {
+    const rateInput = document.getElementById(rateInputId);
+    // 既に手入力されている場合は上書きしない
+    if (!rateInput.value) {
+      rateInput.value = pastRecord.clientRate;
+    }
+  }
+}
+
+function saveGroupRecords() {
+  const date = document.getElementById('g-date').value;
+  const client = document.getElementById('g-client').value.trim();
+  const site = document.getElementById('g-site').value.trim();
+  const clientRate = parseInt(document.getElementById('g-clientRate').value) || 0;
+  const start = document.getElementById('g-start').value;
+  const end = document.getElementById('g-end').value;
+  const memo = document.getElementById('g-memo').value.trim();
+
+  if (!date || !start || !end) {
+    showToast('日付・時間を入力してください', '#c81e1e');
+    return;
+  }
+  const selected = state.workers.filter(w => groupMemberState[w.id] && groupMemberState[w.id].checked);
+  if (selected.length === 0) {
+    showToast('メンバーを1人以上選んでください', '#c81e1e');
+    return;
+  }
+
+  const minutes = toMinutes(start, end);
+  const names = [];
+  selected.forEach(w => {
+    const s = groupMemberState[w.id];
+    state.records.push({
+      id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      date, workerId: w.id, workerName: w.name,
+      rateType: s.rateType,
+      hourlyRate: s.hourlyRate || 0,
+      workers: s.count || 1,
+      client, site, clientRate,
+      start, end, memo,
+      minutes
+    });
+    names.push(`${w.name}${s.count > 1 ? '×' + s.count : ''}`);
+  });
+  saveData();
+  createSnapshot(`グループ保存: ${formatDate(date)} ${names.join(', ')}`);
+  showToast(`✅ ${selected.length}人分を保存しました！`);
+
+  // リセット
+  groupMemberState = {};
+  document.getElementById('g-client').value = '';
+  document.getElementById('g-site').value = '';
+  document.getElementById('g-clientRate').value = '';
+  document.getElementById('g-start').value = '';
+  document.getElementById('g-end').value = '';
+  document.getElementById('g-memo').value = '';
+  document.getElementById('g-calc-time').textContent = '––';
+  document.getElementById('g-date').value = new Date().toISOString().split('T')[0];
+  renderGroupMembers();
+}
+
+function calcTime() {
+  const s = document.getElementById('inp-start').value;
+  const e = document.getElementById('inp-end').value;
+  document.getElementById('calc-time').textContent = computeMinutes(s, e);
+}
+function calcEditTime() {
+  const s = document.getElementById('edit-start').value;
+  const e = document.getElementById('edit-end').value;
+  document.getElementById('edit-calc-time').textContent = computeMinutes(s, e);
+}
+function computeMinutes(start, end) {
+  if (!start || !end) return '––';
+  const mins = toMinutes(start, end);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `${h}時間${m > 0 ? m + '分' : ''}` : `${m}分`;
+}
+function toMinutes(start, end) {
+  if (!start || !end) return 0;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  let m = (eh * 60 + em) - (sh * 60 + sm);
+  if (m < 0) m += 1440;
+  return m;
+}
+
+function saveRecord() {
+  const date = document.getElementById('inp-date').value;
+  const workerId = document.getElementById('inp-worker').value;
+  const workers = parseInt(document.getElementById('inp-workers').value) || 1;
+  const hourlyRate = parseInt(document.getElementById('inp-hourlyRate').value) || 0;
+  const client = document.getElementById('inp-client').value.trim();
+  const site = document.getElementById('inp-site').value.trim();
+  const clientRate = parseInt(document.getElementById('inp-clientRate').value) || 0;
+  const start = document.getElementById('inp-start').value;
+  const end = document.getElementById('inp-end').value;
+  const memo = document.getElementById('inp-memo').value.trim();
+
+  if (!date || !workerId || !start || !end) {
+    showToast('日付・作業員・時間を入力してください', '#f87171');
+    return;
+  }
+  const worker = state.workers.find(w => w.id === workerId);
+  if (!worker) { showToast('作業員が見つかりません', '#f87171'); return; }
+
+  state.records.push({
+    id: 'r_' + Date.now(),
+    date, workerId, workerName: worker.name,
+    rateType: currentRateType,
+    hourlyRate, // 記録時点の時給を埋め込み
+    workers,
+    client, site, clientRate,
+    start, end, memo,
+    minutes: toMinutes(start, end)
+  });
+  saveData();
+  createSnapshot(`記録追加: ${formatDate(date)} ${worker.name}`);
+  showToast('✅ 保存しました！');
+
+  document.getElementById('inp-worker').value = '';
+  document.getElementById('inp-workers').value = '1';
+  document.getElementById('inp-hourlyRate').value = '';
+  document.getElementById('inp-client').value = '';
+  document.getElementById('inp-site').value = '';
+  document.getElementById('inp-clientRate').value = '';
+  document.getElementById('inp-start').value = '';
+  document.getElementById('inp-end').value = '';
+  document.getElementById('inp-memo').value = '';
+  document.getElementById('calc-time').textContent = '––';
+  document.querySelectorAll('#page-input .toggle-opt').forEach(x => x.classList.remove('active'));
+  document.querySelector('#page-input .toggle-opt[data-rate="base"]').classList.add('active');
+  currentRateType = 'base';
+  setDefaultDate();
+}
+
+function updateMonthLabels() {
+  document.getElementById('month-label').textContent = fmtMonth(currentMonth);
+  document.getElementById('stats-month-label').textContent = fmtMonth(statsMonth);
+}
+function fmtMonth(d) { return `${d.getFullYear()}年${d.getMonth()+1}月`; }
+function changeMonth(dir) {
+  currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + dir, 1);
+  updateMonthLabels(); renderRecords();
+}
+function changeStatsMonth(dir) {
+  statsMonth = new Date(statsMonth.getFullYear(), statsMonth.getMonth() + dir, 1);
+  updateMonthLabels(); renderStats();
+}
+
+function renderRecords() {
+  const container = document.getElementById('records-list');
+  const yr = currentMonth.getFullYear();
+  const mo = currentMonth.getMonth() + 1;
+  const filtered = state.records.filter(r => {
+    if (!r.date) return false;
+    const [y, m] = r.date.split('-').map(Number);
+    return y === yr && m === mo;
+  }).sort((a, b) => b.date.localeCompare(a.date));
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🌨️</div><div class="empty-text">この月の記録はありません</div></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const wName = w ? w.name : (r.workerName || '?');
+    const people = r.workers || 1;
+    // 埋め込み時給があればそれを使い、なければ作業員マスタから取得(旧データ互換)
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    const salary = Math.round(rate * people * r.minutes / 60);
+    const billingRate = r.clientRate > 0 ? r.clientRate : rate;
+    const billing = Math.round(billingRate * people * r.minutes / 60);
+    return `
+      <div class="record-item" onclick="openEdit('${r.id}')">
+        <div class="record-top">
+          <div class="record-date">${formatDate(r.date)}</div>
+          <div class="record-hours">${fmtMinutes(r.minutes)}</div>
+        </div>
+        <div class="record-meta">${esc(wName)}　${r.start}〜${r.end}${people > 1 ? `　👥${people}人` : ''}</div>
+        <div class="record-tags">
+          ${r.site ? `<span class="tag tag-teal">📍${esc(r.site)}</span>` : ''}
+          ${r.client ? `<span class="tag tag-blue">💴${esc(r.client)}</span>` : ''}
+          <span class="tag ${r.rateType === 'special' ? 'tag-warn' : 'tag-green'}">${r.rateType === 'special' ? '⚡特別' : '🔵基本'}¥${rate.toLocaleString()}</span>
+          ${salary > 0 ? `<span class="tag tag-purple">給料 ¥${salary.toLocaleString()}</span>` : ''}
+          ${billing > 0 ? `<span class="tag tag-blue">請求 ¥${billing.toLocaleString()}</span>` : ''}
+        </div>
+        ${r.memo ? `<div style="font-size:11px;color:var(--muted);margin-top:6px">📝 ${esc(r.memo)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderStats() {
+  const yr = statsMonth.getFullYear();
+  const mo = statsMonth.getMonth() + 1;
+  const filtered = state.records.filter(r => {
+    if (!r.date) return false;
+    const [y, m] = r.date.split('-').map(Number);
+    return y === yr && m === mo;
+  });
+
+  const totalMins = filtered.reduce((s, r) => s + (r.minutes || 0), 0);
+  const totalDays = filtered.length;
+  let totalSalary = 0, totalBilling = 0;
+  filtered.forEach(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const people = r.workers || 1;
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    totalSalary += Math.round(rate * people * r.minutes / 60);
+    const billingRate = r.clientRate > 0 ? r.clientRate : rate;
+    totalBilling += Math.round(billingRate * people * r.minutes / 60);
+  });
+
+  document.getElementById('stats-summary').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value">${totalDays}</div>
+      <div class="stat-label">作業日数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${fmtMinutes(totalMins)}</div>
+      <div class="stat-label">総作業時間</div>
+    </div>
+  `;
+
+  document.getElementById('total-salary').textContent = '¥' + totalSalary.toLocaleString();
+  document.getElementById('total-billing').textContent = '¥' + totalBilling.toLocaleString();
+  document.getElementById('total-hours-sub').textContent = `${totalDays}件・${fmtMinutes(totalMins)}`;
+
+  // 作業員別
+  const byPerson = {};
+  filtered.forEach(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const people = r.workers || 1;
+    const key = r.workerId || '_unknown';
+    if (!byPerson[key]) byPerson[key] = { name: w ? w.name : (r.workerName || '不明'), mins: 0, salary: 0, base: 0, special: 0 };
+    byPerson[key].mins += (r.minutes || 0) * people;
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    byPerson[key].salary += Math.round(rate * people * r.minutes / 60);
+    if (r.rateType === 'special') byPerson[key].special += (r.minutes || 0) * people;
+    else byPerson[key].base += (r.minutes || 0) * people;
+  });
+  const personEntries = Object.values(byPerson).sort((a,b) => b.salary - a.salary);
+  document.getElementById('person-rows').innerHTML = personEntries.length === 0
+    ? '<div class="empty-text" style="color:var(--muted);text-align:center;padding:12px 0">データなし</div>'
+    : personEntries.map(p => `
+        <div class="data-row">
+          <div style="flex:1;min-width:0">
+            <div class="data-name">👷 ${esc(p.name)}</div>
+            <div class="data-sub">${fmtMinutes(p.mins)}（基本:${fmtMinutes(p.base)}/特別:${fmtMinutes(p.special)}）</div>
+          </div>
+          <div class="data-right">
+            <div class="data-money">${p.salary > 0 ? '¥' + p.salary.toLocaleString() : '<span style="color:var(--muted);font-size:12px">時給未設定</span>'}</div>
+          </div>
+        </div>
+      `).join('');
+
+  // 現場別
+  const bySite = {};
+  filtered.forEach(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const people = r.workers || 1;
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    const billingRate = r.clientRate > 0 ? r.clientRate : rate;
+    const key = r.site || '(未設定)';
+    if (!bySite[key]) bySite[key] = { mins: 0, billing: 0, count: 0 };
+    bySite[key].mins += (r.minutes || 0) * people;
+    bySite[key].billing += Math.round(billingRate * people * r.minutes / 60);
+    bySite[key].count += 1;
+  });
+  const siteEntries = Object.entries(bySite).sort((a,b) => b[1].billing - a[1].billing);
+  document.getElementById('site-rows').innerHTML = siteEntries.length === 0
+    ? '<div class="empty-text" style="color:var(--muted);text-align:center;padding:12px 0">データなし</div>'
+    : siteEntries.map(([site, d]) => `
+        <div class="data-row">
+          <div style="flex:1;min-width:0">
+            <div class="data-name">📍 ${esc(site)}</div>
+            <div class="data-sub">${d.count}件・延${fmtMinutes(d.mins)}</div>
+          </div>
+          <div class="data-right">
+            <div class="data-money">${d.billing > 0 ? '¥' + d.billing.toLocaleString() : '<span style="color:var(--muted);font-size:12px">単価未設定</span>'}</div>
+          </div>
+        </div>
+      `).join('');
+
+  // 請求相手別
+  const byClient = {};
+  filtered.forEach(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const people = r.workers || 1;
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    const billingRate = r.clientRate > 0 ? r.clientRate : rate;
+    const key = r.client || '(未設定)';
+    if (!byClient[key]) byClient[key] = { mins: 0, billing: 0, count: 0 };
+    byClient[key].mins += (r.minutes || 0) * people;
+    byClient[key].billing += Math.round(billingRate * people * r.minutes / 60);
+    byClient[key].count += 1;
+  });
+  const clientEntries = Object.entries(byClient).sort((a,b) => b[1].billing - a[1].billing);
+  document.getElementById('client-rows').innerHTML = clientEntries.length === 0
+    ? '<div class="empty-text" style="color:var(--muted);text-align:center;padding:12px 0">データなし</div>'
+    : clientEntries.map(([client, d]) => `
+        <div class="data-row">
+          <div style="flex:1;min-width:0">
+            <div class="data-name">💴 ${esc(client)}</div>
+            <div class="data-sub">${d.count}件・延${fmtMinutes(d.mins)}</div>
+          </div>
+          <div class="data-right">
+            <div class="data-money">${d.billing > 0 ? '¥' + d.billing.toLocaleString() : '<span style="color:var(--muted);font-size:12px">単価未設定</span>'}</div>
+          </div>
+        </div>
+      `).join('');
+}
+
+function openEdit(id) {
+  editingRecordId = id;
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  populateWorkerSelects();
+  document.getElementById('edit-date').value = r.date;
+  document.getElementById('edit-worker').value = r.workerId || '';
+  document.getElementById('edit-workers').value = r.workers || 1;
+  // 埋め込み時給があればそれを、なければ作業員マスタから取得
+  const w = state.workers.find(x => x.id === r.workerId);
+  const fallbackRate = w ? ((r.rateType || 'base') === 'special' ? w.specialRate : w.baseRate) : 0;
+  document.getElementById('edit-hourlyRate').value = (r.hourlyRate != null && r.hourlyRate !== undefined) ? r.hourlyRate : (fallbackRate || '');
+  document.getElementById('edit-client').value = r.client || '';
+  document.getElementById('edit-site').value = r.site || '';
+  document.getElementById('edit-clientRate').value = r.clientRate || '';
+  document.getElementById('edit-start').value = r.start || '';
+  document.getElementById('edit-end').value = r.end || '';
+  document.getElementById('edit-memo').value = r.memo || '';
+  document.getElementById('edit-calc-time').textContent = computeMinutes(r.start, r.end);
+  editCurrentRateType = r.rateType || 'base';
+  document.querySelectorAll('#edit-modal .toggle-opt').forEach(x => {
+    x.classList.toggle('active', x.dataset.rate === editCurrentRateType);
+  });
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function updateRecord() {
+  if (!editingRecordId) return;
+  const idx = state.records.findIndex(x => x.id === editingRecordId);
+  if (idx < 0) return;
+  const start = document.getElementById('edit-start').value;
+  const end = document.getElementById('edit-end').value;
+  const workerId = document.getElementById('edit-worker').value;
+  const worker = state.workers.find(w => w.id === workerId);
+  state.records[idx] = {
+    ...state.records[idx],
+    date: document.getElementById('edit-date').value,
+    workerId,
+    workerName: worker ? worker.name : state.records[idx].workerName,
+    rateType: editCurrentRateType,
+    hourlyRate: parseInt(document.getElementById('edit-hourlyRate').value) || 0,
+    workers: parseInt(document.getElementById('edit-workers').value) || 1,
+    client: document.getElementById('edit-client').value.trim(),
+    site: document.getElementById('edit-site').value.trim(),
+    clientRate: parseInt(document.getElementById('edit-clientRate').value) || 0,
+    start, end,
+    memo: document.getElementById('edit-memo').value.trim(),
+    minutes: toMinutes(start, end)
+  };
+  saveData();
+  createSnapshot(`記録編集: ${formatDate(state.records[idx].date)} ${state.records[idx].workerName || ''}`);
+  closeModal('edit-modal');
+  renderRecords();
+  showToast('✅ 更新しました！');
+}
+
+function cleanupTrash() {
+  if (!state.trash || state.trash.length === 0) return;
+  const now = Date.now();
+  const cutoff = now - TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const before = state.trash.length;
+  state.trash = state.trash.filter(r => {
+    const delTime = r.deletedAt ? new Date(r.deletedAt).getTime() : now;
+    return delTime >= cutoff;
+  });
+  if (state.trash.length !== before) saveData();
+}
+
+function renderTrash() {
+  const container = document.getElementById('trash-list');
+  if (!container) return;
+  if (!state.trash || state.trash.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🗑</div><div class="empty-text">ゴミ箱は空です</div></div>`;
+    return;
+  }
+  // 削除日時の新しい順
+  const sorted = [...state.trash].sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+  container.innerHTML = sorted.map(r => {
+    const w = state.workers.find(x => x.id === r.workerId);
+    const wName = w ? w.name : (r.workerName || '?');
+    const people = r.workers || 1;
+    const rate = r.hourlyRate != null && r.hourlyRate !== undefined
+      ? r.hourlyRate
+      : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
+    const salary = Math.round(rate * people * r.minutes / 60);
+    // 削除から何日経過か、残り何日か
+    const delDate = r.deletedAt ? new Date(r.deletedAt) : new Date();
+    const daysSince = Math.floor((Date.now() - delDate.getTime()) / (24*60*60*1000));
+    const daysLeft = TRASH_RETENTION_DAYS - daysSince;
+    return `
+      <div class="record-item" style="opacity:0.85">
+        <div class="record-top">
+          <div class="record-date">${formatDate(r.date)}</div>
+          <div class="record-hours">${fmtMinutes(r.minutes)}</div>
+        </div>
+        <div class="record-meta">${esc(wName)}　${r.start}〜${r.end}${people > 1 ? `　👥${people}人` : ''}</div>
+        <div class="record-tags">
+          ${r.site ? `<span class="tag tag-teal">📍${esc(r.site)}</span>` : ''}
+          ${r.client ? `<span class="tag tag-blue">💴${esc(r.client)}</span>` : ''}
+          ${salary > 0 ? `<span class="tag tag-purple">給料 ¥${salary.toLocaleString()}</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:var(--warn);margin-top:8px">
+          🗑 ${daysSince}日前に削除　(残り${daysLeft}日で完全削除)
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-sm" style="flex:1;background:var(--success);color:#052e16" onclick="restoreFromTrash('${r.id}')">↩️ 復元</button>
+          <button class="btn btn-sm btn-danger" style="flex:1" onclick="deletePermanently('${r.id}')">🗑 完全削除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function restoreFromTrash(id) {
+  const idx = state.trash.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const rec = state.trash[idx];
+  delete rec.deletedAt;
+  state.records.push(rec);
+  state.trash.splice(idx, 1);
+  saveData();
+  renderTrash();
+  renderRecords();
+  showToast('↩️ 復元しました');
+}
+
+function deletePermanently(id) {
+  if (!confirm('この記録を完全削除します。\nこの操作は取り消せません。よろしいですか？')) return;
+  state.trash = state.trash.filter(x => x.id !== id);
+  saveData();
+  renderTrash();
+  showToast('🗑 完全削除しました', '#f87171');
+}
+
+function deleteRecord() {
+  if (!editingRecordId) return;
+  if (!confirm('この記録を削除しますか？\n（ゴミ箱に100日間保管されます）')) return;
+  const idx = state.records.findIndex(x => x.id === editingRecordId);
+  if (idx < 0) return;
+  const rec = state.records[idx];
+  rec.deletedAt = new Date().toISOString();
+  state.trash.push(rec);
+  state.records.splice(idx, 1);
+  saveData();
+  createSnapshot(`記録削除: ${formatDate(rec.date)} ${rec.workerName || ''}`);
+  closeModal('edit-modal');
+  renderRecords();
+  renderTrash();
+  showToast('🗑 ゴミ箱に移動しました', '#c81e1e');
+}
+
+function renderWorkersSettings() {
+  const container = document.getElementById('workers-list');
+  if (state.workers.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">👷</div><div class="empty-text">作業員が登録されていません<br>上の「+追加」から登録してください</div></div>`;
+    return;
+  }
+  container.innerHTML = state.workers.map(w => `
+    <div class="worker-item" onclick="openWorkerEdit('${w.id}')">
+      <div class="worker-item-top">
+        <span class="worker-item-name">👷 ${esc(w.name)}</span>
+        <span style="font-size:11px;color:var(--muted)">タップで編集</span>
+      </div>
+      <div class="worker-rates">
+        <div class="rate-box">
+          <div class="rate-label">🔵 基本時給</div>
+          <div class="rate-value">¥${(w.baseRate || 0).toLocaleString()}</div>
+        </div>
+        <div class="rate-box">
+          <div class="rate-label">⚡ 特別時給</div>
+          <div class="rate-value">¥${(w.specialRate || 0).toLocaleString()}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openWorkerModal() {
+  editingWorkerId = null;
+  document.getElementById('worker-modal-title').textContent = '👤 作業員を追加';
+  document.getElementById('worker-name').value = '';
+  document.getElementById('worker-baseRate').value = '';
+  document.getElementById('worker-specialRate').value = '';
+  document.getElementById('worker-delete-btn').style.display = 'none';
+  document.getElementById('worker-modal').classList.add('open');
+}
+
+function openWorkerEdit(id) {
+  const w = state.workers.find(x => x.id === id);
+  if (!w) return;
+  editingWorkerId = id;
+  document.getElementById('worker-modal-title').textContent = '✏️ 作業員を編集';
+  document.getElementById('worker-name').value = w.name;
+  document.getElementById('worker-baseRate').value = w.baseRate || '';
+  document.getElementById('worker-specialRate').value = w.specialRate || '';
+  document.getElementById('worker-delete-btn').style.display = 'block';
+  document.getElementById('worker-modal').classList.add('open');
+}
+
+function saveWorker() {
+  const name = document.getElementById('worker-name').value.trim();
+  const baseRate = parseInt(document.getElementById('worker-baseRate').value) || 0;
+  const specialRate = parseInt(document.getElementById('worker-specialRate').value) || 0;
+  if (!name) { showToast('作業員名を入力してください', '#f87171'); return; }
+
+  if (editingWorkerId) {
+    const idx = state.workers.findIndex(x => x.id === editingWorkerId);
+    if (idx >= 0) state.workers[idx] = { ...state.workers[idx], name, baseRate, specialRate };
+  } else {
+    state.workers.push({
+      id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      name, baseRate, specialRate
+    });
+  }
+  saveData();
+  closeModal('worker-modal');
+  populateWorkerSelects();
+  renderWorkersSettings();
+  renderRecords();
+  renderStats();
+  showToast('✅ 保存しました！');
+}
+
+function deleteWorker() {
+  if (!editingWorkerId) return;
+  const w = state.workers.find(x => x.id === editingWorkerId);
+  const usedCount = state.records.filter(r => r.workerId === editingWorkerId).length;
+  const msg = usedCount > 0
+    ? `「${w.name}」を削除しますか？\n（過去の記録 ${usedCount}件 は残ります）`
+    : `「${w.name}」を削除しますか？`;
+  if (!confirm(msg)) return;
+  state.workers = state.workers.filter(x => x.id !== editingWorkerId);
+  saveData();
+  closeModal('worker-modal');
+  populateWorkerSelects();
+  renderWorkersSettings();
+  renderRecords();
+  renderStats();
+  showToast('🗑 削除しました', '#f87171');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().split('T')[0];
+  a.href = url; a.download = `yukihori_backup_${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 エクスポートしました');
+}
+function importData() { document.getElementById('import-file').click(); }
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      let newState;
+      let newSnapshots = null;
+      if (data.state && data.state.workers && data.state.records) {
+        newState = data.state;
+        if (Array.isArray(data.snapshots)) newSnapshots = data.snapshots;
+      } else if (data.workers && data.records) {
+        newState = data;
+      } else {
+        throw new Error('invalid');
+      }
+      if (!confirm('現在のデータは上書きされます。インポートしますか？\n（復元前の状態は自動で復元ポイントに保存されます）')) return;
+      createSnapshot('ファイル復元前の状態');
+      state = newState;
+      if (!state.trash) state.trash = [];
+      saveData();
+      if (newSnapshots) {
+        snapshots = newSnapshots.slice(0, MAX_SNAPSHOTS);
+        saveSnapshots();
+      }
+      init();
+      showToast('📥 インポートしました');
+    } catch {
+      showToast('⚠️ ファイルが正しくありません', '#c81e1e');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function clearAllData() {
+  if (!confirm('全データを削除しますか？この操作は取り消せません。')) return;
+  if (!confirm('本当によろしいですか？')) return;
+  state = { workers: [], records: [] };
+  saveData();
+  init();
+  showToast('🗑 全削除しました', '#f87171');
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  const weekdays = ['日','月','火','水','木','金','土'];
+  const wd = weekdays[new Date(d).getDay()];
+  return `${parseInt(m)}/${parseInt(day)}(${wd})`;
+}
+function fmtMinutes(mins) {
+  if (!mins) return '0分';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h > 0 && m > 0) return `${h}h${m}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}分`;
+}
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || 'var(--success)';
+  t.style.color = color ? '#fff' : '#052e16';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'edit-modal') editingRecordId = null;
+  if (id === 'worker-modal') editingWorkerId = null;
+}
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
