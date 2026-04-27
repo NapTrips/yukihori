@@ -146,6 +146,31 @@
   .g-details label { font-size: 12px; margin-bottom: 4px; }
   .g-details input, .g-details .toggle-group { font-size: 14px; }
   .g-details .toggle-opt { padding: 7px 4px; font-size: 13px; }
+
+  /* 時間スロット */
+  .slot-headers { display: grid; grid-template-columns: 1fr 1fr 38px; gap: 8px; margin-bottom: 5px; }
+  .slot-headers div { font-size: 13px; font-weight: 700; color: var(--snow); }
+  .slots-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .slot-row { display: grid; grid-template-columns: 1fr 1fr 38px; gap: 8px; align-items: center; }
+  .slot-remove { background: #fce8cc; border: 2px solid var(--warn); color: var(--warn); height: 46px; border-radius: 8px; font-size: 18px; font-weight: 800; cursor: pointer; padding: 0; }
+  .slot-remove.hidden { visibility: hidden; }
+  .slot-add-btn { width: 100%; background: #e8eef5; border: 2px dashed var(--border-strong); color: var(--accent2); font-weight: 800; padding: 10px; border-radius: 9px; cursor: pointer; font-size: 14px; margin-bottom: 10px; font-family: inherit; }
+  .slot-add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .g-details .slot-headers div { font-size: 12px; }
+
+  /* 警告バナー */
+  .warning-banner { background: #fce8cc; border: 2px solid var(--warn); border-radius: 11px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: #8a4a00; line-height: 1.5; }
+  .stats-notice { background: #fff8e8; border: 1.5px solid var(--warn); border-radius: 9px; padding: 9px 12px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #8a4a00; }
+
+  /* タブの未終了バッジ */
+  .tab-badge { display: inline-block; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; border-radius: 8px; margin-left: 2px; vertical-align: middle; }
+
+  /* 未終了タグ */
+  .tag-red { background: #fcd4d4; color: #c81e1e; border-color: #c81e1e; }
+
+  /* 分給ヒント */
+  .minute-rate-hint { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; font-family: 'DM Mono', monospace; min-height: 14px; }
+  .rate-box .minute-rate-hint { margin-top: 2px; font-size: 10px; }
 </style>
 </head>
 <body>
@@ -223,19 +248,19 @@
 
     <div class="card">
       <div class="card-title">⏱ 作業時間</div>
-      <div class="row2">
-        <div class="form-group">
-          <label>開始時間</label>
-          <input type="time" id="inp-start" oninput="calcTime()">
-        </div>
-        <div class="form-group">
-          <label>終了時間</label>
-          <input type="time" id="inp-end" oninput="calcTime()">
-        </div>
+      <div class="slot-headers">
+        <div>開始時間</div>
+        <div>終了時間</div>
+        <div></div>
       </div>
+      <div class="slots-container" id="inp-slots"></div>
+      <button type="button" class="slot-add-btn" id="inp-add-slot" onclick="addInputSlot()">＋ 時間枠を追加</button>
       <div class="time-calc">
-        <span class="time-calc-label">作業時間</span>
+        <span class="time-calc-label">合計作業時間</span>
         <span class="time-calc-value" id="calc-time">––</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;font-weight:600">
+        💡 終了時間は空欄でも保存できます（後から記入可）
       </div>
     </div>
 
@@ -275,19 +300,19 @@
 
       <div class="card">
         <div class="card-title">⏱ 作業時間（共通）</div>
-        <div class="row2">
-          <div class="form-group">
-            <label>開始時間</label>
-            <input type="time" id="g-start" oninput="calcGroupTime()">
-          </div>
-          <div class="form-group">
-            <label>終了時間</label>
-            <input type="time" id="g-end" oninput="calcGroupTime()">
-          </div>
+        <div class="slot-headers">
+          <div>開始時間</div>
+          <div>終了時間</div>
+          <div></div>
         </div>
+        <div class="slots-container" id="g-slots"></div>
+        <button type="button" class="slot-add-btn" id="g-add-slot" onclick="addGroupSlot()">＋ 時間枠を追加</button>
         <div class="time-calc">
-          <span class="time-calc-label">作業時間</span>
+          <span class="time-calc-label">合計作業時間</span>
           <span class="time-calc-value" id="g-calc-time">––</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;font-weight:600">
+          💡 終了時間は空欄でも保存できます
         </div>
       </div>
 
@@ -309,6 +334,7 @@
   </div><!-- /page-input -->
 
   <div class="page" id="page-records">
+    <div id="records-unfinished-banner" style="display:none"></div>
     <div class="month-nav">
       <button class="month-btn" onclick="changeMonth(-1)">‹</button>
       <span class="month-label" id="month-label"></span>
@@ -323,6 +349,7 @@
       <span class="month-label" id="stats-month-label"></span>
       <button class="month-btn" onclick="changeStatsMonth(1)">›</button>
     </div>
+    <div id="stats-unfinished-notice" style="display:none"></div>
 
     <div class="stats-grid" id="stats-summary"></div>
 
@@ -461,19 +488,19 @@
       <label>請求単価（円/時）※空欄の場合は時給×人数で計算</label>
       <input type="number" id="edit-clientRate" min="0" placeholder="空欄OK">
     </div>
-    <div class="row2">
-      <div class="form-group">
-        <label>開始時間</label>
-        <input type="time" id="edit-start" oninput="calcEditTime()">
-      </div>
-      <div class="form-group">
-        <label>終了時間</label>
-        <input type="time" id="edit-end" oninput="calcEditTime()">
-      </div>
+    <div class="slot-headers">
+      <div>開始時間</div>
+      <div>終了時間</div>
+      <div></div>
     </div>
-    <div class="time-calc" style="margin-bottom:14px">
-      <span class="time-calc-label">作業時間</span>
+    <div class="slots-container" id="edit-slots"></div>
+    <button type="button" class="slot-add-btn" id="edit-add-slot" onclick="addEditSlot()">＋ 時間枠を追加</button>
+    <div class="time-calc" style="margin-bottom:6px">
+      <span class="time-calc-label">合計作業時間</span>
       <span class="time-calc-value" id="edit-calc-time">––</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:14px;font-weight:600">
+      💡 終了時間は空欄でも保存できます
     </div>
     <div class="form-group">
       <label>備考メモ</label>
@@ -498,11 +525,13 @@
     <div class="row2">
       <div class="form-group">
         <label>基本時給（円）</label>
-        <input type="number" id="worker-baseRate" min="0" placeholder="例: 1500">
+        <input type="number" id="worker-baseRate" min="0" placeholder="例: 1500" oninput="updateMinuteRateHint('base')">
+        <div class="minute-rate-hint" id="worker-baseRate-hint"></div>
       </div>
       <div class="form-group">
         <label>特別時給（円）</label>
-        <input type="number" id="worker-specialRate" min="0" placeholder="例: 2000">
+        <input type="number" id="worker-specialRate" min="0" placeholder="例: 2000" oninput="updateMinuteRateHint('special')">
+        <div class="minute-rate-hint" id="worker-specialRate-hint"></div>
       </div>
     </div>
     <button class="btn btn-primary" style="margin-bottom:10px" onclick="saveWorker()">💾 保存する</button>
@@ -533,6 +562,7 @@ const SNAPSHOT_KEY = 'yukihori_snapshots_v1';
 const BACKUP_META_KEY = 'yukihori_backup_meta_v1';
 const TRASH_RETENTION_DAYS = 100;
 const MAX_SNAPSHOTS = 30;
+const MAX_SLOTS = 8;
 
 let state = { workers: [], records: [], trash: [] };
 let snapshots = [];
@@ -632,6 +662,7 @@ function restoreSnapshot(id) {
     renderWorkersSettings();
     renderTrash();
     renderBackup();
+    updateUnfinishedBanner();
     showToast('↩️ 復元しました');
   } catch {
     showToast('⚠️ 復元に失敗しました', '#c81e1e');
@@ -746,10 +777,12 @@ function init() {
   loadData();
   setDefaultDate();
   populateWorkerSelects();
+  resetInputSlots();
   renderRecords();
   renderStats();
   renderWorkersSettings();
   updateMonthLabels();
+  updateUnfinishedBanner();
   checkBackupReminder();
 
   // タブ
@@ -885,6 +918,9 @@ function switchInputMode(mode) {
     if (!document.getElementById('g-date').value) {
       document.getElementById('g-date').value = new Date().toISOString().split('T')[0];
     }
+    if (document.getElementById('g-slots').children.length === 0) {
+      resetGroupSlots();
+    }
     renderGroupMembers();
   }
 }
@@ -961,12 +997,6 @@ function setGroupField(wid, field, value) {
   s[field] = n;
 }
 
-function calcGroupTime() {
-  const s = document.getElementById('g-start').value;
-  const e = document.getElementById('g-end').value;
-  document.getElementById('g-calc-time').textContent = computeMinutes(s, e);
-}
-
 function autoFillSiteRate(siteInputId, rateInputId) {
   const siteName = document.getElementById(siteInputId).value.trim();
   if (!siteName) return;
@@ -986,12 +1016,15 @@ function saveGroupRecords() {
   const client = document.getElementById('g-client').value.trim();
   const site = document.getElementById('g-site').value.trim();
   const clientRate = parseInt(document.getElementById('g-clientRate').value) || 0;
-  const start = document.getElementById('g-start').value;
-  const end = document.getElementById('g-end').value;
   const memo = document.getElementById('g-memo').value.trim();
+  const slots = getSlotsFromContainer('g-slots').filter(s => s.start || s.end);
 
-  if (!date || !start || !end) {
-    showToast('日付・時間を入力してください', '#c81e1e');
+  if (!date) {
+    showToast('日付を入力してください', '#c81e1e');
+    return;
+  }
+  if (slots.length === 0 || !slots.some(s => s.start)) {
+    showToast('開始時間を1つ以上入力してください', '#c81e1e');
     return;
   }
   const selected = state.workers.filter(w => groupMemberState[w.id] && groupMemberState[w.id].checked);
@@ -1000,7 +1033,7 @@ function saveGroupRecords() {
     return;
   }
 
-  const minutes = toMinutes(start, end);
+  const minutes = slotsTotalMinutes(slots);
   const names = [];
   selected.forEach(w => {
     const s = groupMemberState[w.id];
@@ -1011,13 +1044,18 @@ function saveGroupRecords() {
       hourlyRate: s.hourlyRate || 0,
       workers: s.count || 1,
       client, site, clientRate,
-      start, end, memo,
+      slots: slots.map(x => ({ start: x.start, end: x.end })),
+      start: slots[0].start, end: slots[0].end,
+      memo,
       minutes
     });
     names.push(`${w.name}${s.count > 1 ? '×' + s.count : ''}`);
   });
   saveData();
   createSnapshot(`グループ保存: ${formatDate(date)} ${names.join(', ')}`);
+  renderRecords();
+  renderStats();
+  updateUnfinishedBanner();
   showToast(`✅ ${selected.length}人分を保存しました！`);
 
   // リセット
@@ -1025,24 +1063,12 @@ function saveGroupRecords() {
   document.getElementById('g-client').value = '';
   document.getElementById('g-site').value = '';
   document.getElementById('g-clientRate').value = '';
-  document.getElementById('g-start').value = '';
-  document.getElementById('g-end').value = '';
   document.getElementById('g-memo').value = '';
-  document.getElementById('g-calc-time').textContent = '––';
   document.getElementById('g-date').value = new Date().toISOString().split('T')[0];
+  resetGroupSlots();
   renderGroupMembers();
 }
 
-function calcTime() {
-  const s = document.getElementById('inp-start').value;
-  const e = document.getElementById('inp-end').value;
-  document.getElementById('calc-time').textContent = computeMinutes(s, e);
-}
-function calcEditTime() {
-  const s = document.getElementById('edit-start').value;
-  const e = document.getElementById('edit-end').value;
-  document.getElementById('edit-calc-time').textContent = computeMinutes(s, e);
-}
 function computeMinutes(start, end) {
   if (!start || !end) return '––';
   const mins = toMinutes(start, end);
@@ -1059,6 +1085,164 @@ function toMinutes(start, end) {
   return m;
 }
 
+// ===== スロット ヘルパー =====
+function getRecordSlots(r) {
+  if (Array.isArray(r.slots) && r.slots.length > 0) return r.slots;
+  return [{ start: r.start || '', end: r.end || '' }];
+}
+function slotsTotalMinutes(slots) {
+  if (!Array.isArray(slots)) return 0;
+  return slots.reduce((sum, s) => {
+    if (!s || !s.start || !s.end) return sum;
+    return sum + toMinutes(s.start, s.end);
+  }, 0);
+}
+function hasUnfinishedSlot(r) {
+  const slots = getRecordSlots(r);
+  return slots.some(s => s && s.start && !s.end);
+}
+function formatSlotsRange(slots) {
+  if (!Array.isArray(slots) || slots.length === 0) return '';
+  return slots.map(s => `${s.start || '--:--'}〜${s.end || '--:--'}`).join(' / ');
+}
+function formatTotalMinutes(mins, hasUnfinished) {
+  if (mins === 0 && !hasUnfinished) return '––';
+  if (mins === 0 && hasUnfinished) return '⚠ 未終了';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const base = h > 0 ? `${h}時間${m > 0 ? m + '分' : ''}` : `${m}分`;
+  return hasUnfinished ? `${base}（+未終了）` : base;
+}
+
+// ===== 入力フォーム スロット =====
+function addInputSlot(start, end) {
+  const container = document.getElementById('inp-slots');
+  if (!container) return;
+  const count = container.querySelectorAll('.slot-row').length;
+  if (count >= MAX_SLOTS) return;
+  const row = document.createElement('div');
+  row.className = 'slot-row';
+  row.innerHTML = `
+    <input type="time" class="slot-start" value="${start || ''}" oninput="recalcInputTime()">
+    <input type="time" class="slot-end" value="${end || ''}" oninput="recalcInputTime()">
+    <button type="button" class="slot-remove ${count === 0 ? 'hidden' : ''}" onclick="removeSlotRow(this, 'inp')">×</button>
+  `;
+  container.appendChild(row);
+  updateSlotAddBtn('inp');
+  recalcInputTime();
+}
+function removeSlotRow(btn, scope) {
+  const row = btn.closest('.slot-row');
+  if (!row) return;
+  const container = row.parentElement;
+  if (container.querySelectorAll('.slot-row').length <= 1) return;
+  row.remove();
+  // 1番目になった行の×ボタンは隠す
+  const first = container.querySelector('.slot-row .slot-remove');
+  if (first) first.classList.add('hidden');
+  // 残った行の×は表示
+  container.querySelectorAll('.slot-row').forEach((r, i) => {
+    const x = r.querySelector('.slot-remove');
+    if (x) x.classList.toggle('hidden', i === 0);
+  });
+  updateSlotAddBtn(scope);
+  if (scope === 'inp') recalcInputTime();
+  if (scope === 'edit') recalcEditTime();
+  if (scope === 'g') recalcGroupTime();
+}
+function updateSlotAddBtn(scope) {
+  const containerId = scope + '-slots';
+  const btnId = scope + '-add-slot';
+  const container = document.getElementById(containerId);
+  const btn = document.getElementById(btnId);
+  if (!container || !btn) return;
+  const count = container.querySelectorAll('.slot-row').length;
+  btn.disabled = count >= MAX_SLOTS;
+  btn.textContent = count >= MAX_SLOTS ? `（上限${MAX_SLOTS}枠に達しました）` : '＋ 時間枠を追加';
+}
+function getSlotsFromContainer(containerId) {
+  const slots = [];
+  const container = document.getElementById(containerId);
+  if (!container) return slots;
+  container.querySelectorAll('.slot-row').forEach(row => {
+    slots.push({
+      start: row.querySelector('.slot-start').value,
+      end: row.querySelector('.slot-end').value
+    });
+  });
+  return slots;
+}
+function recalcInputTime() {
+  const slots = getSlotsFromContainer('inp-slots');
+  const mins = slotsTotalMinutes(slots);
+  const unfinished = slots.some(s => s.start && !s.end);
+  document.getElementById('calc-time').textContent = formatTotalMinutes(mins, unfinished);
+}
+function resetInputSlots() {
+  const c = document.getElementById('inp-slots');
+  if (c) c.innerHTML = '';
+  addInputSlot();
+}
+
+// ===== 編集モーダル スロット =====
+function addEditSlot(start, end) {
+  const container = document.getElementById('edit-slots');
+  if (!container) return;
+  const count = container.querySelectorAll('.slot-row').length;
+  if (count >= MAX_SLOTS) return;
+  const row = document.createElement('div');
+  row.className = 'slot-row';
+  row.innerHTML = `
+    <input type="time" class="slot-start" value="${start || ''}" oninput="recalcEditTime()">
+    <input type="time" class="slot-end" value="${end || ''}" oninput="recalcEditTime()">
+    <button type="button" class="slot-remove ${count === 0 ? 'hidden' : ''}" onclick="removeSlotRow(this, 'edit')">×</button>
+  `;
+  container.appendChild(row);
+  updateSlotAddBtn('edit');
+  recalcEditTime();
+}
+function recalcEditTime() {
+  const slots = getSlotsFromContainer('edit-slots');
+  const mins = slotsTotalMinutes(slots);
+  const unfinished = slots.some(s => s.start && !s.end);
+  document.getElementById('edit-calc-time').textContent = formatTotalMinutes(mins, unfinished);
+}
+function setEditSlots(slots) {
+  const c = document.getElementById('edit-slots');
+  if (c) c.innerHTML = '';
+  const list = (Array.isArray(slots) && slots.length > 0) ? slots : [{ start: '', end: '' }];
+  list.forEach(s => addEditSlot(s.start, s.end));
+}
+
+// ===== グループ入力 スロット =====
+function addGroupSlot(start, end) {
+  const container = document.getElementById('g-slots');
+  if (!container) return;
+  const count = container.querySelectorAll('.slot-row').length;
+  if (count >= MAX_SLOTS) return;
+  const row = document.createElement('div');
+  row.className = 'slot-row';
+  row.innerHTML = `
+    <input type="time" class="slot-start" value="${start || ''}" oninput="recalcGroupTime()">
+    <input type="time" class="slot-end" value="${end || ''}" oninput="recalcGroupTime()">
+    <button type="button" class="slot-remove ${count === 0 ? 'hidden' : ''}" onclick="removeSlotRow(this, 'g')">×</button>
+  `;
+  container.appendChild(row);
+  updateSlotAddBtn('g');
+  recalcGroupTime();
+}
+function recalcGroupTime() {
+  const slots = getSlotsFromContainer('g-slots');
+  const mins = slotsTotalMinutes(slots);
+  const unfinished = slots.some(s => s.start && !s.end);
+  document.getElementById('g-calc-time').textContent = formatTotalMinutes(mins, unfinished);
+}
+function resetGroupSlots() {
+  const c = document.getElementById('g-slots');
+  if (c) c.innerHTML = '';
+  addGroupSlot();
+}
+
 function saveRecord() {
   const date = document.getElementById('inp-date').value;
   const workerId = document.getElementById('inp-worker').value;
@@ -1067,29 +1251,38 @@ function saveRecord() {
   const client = document.getElementById('inp-client').value.trim();
   const site = document.getElementById('inp-site').value.trim();
   const clientRate = parseInt(document.getElementById('inp-clientRate').value) || 0;
-  const start = document.getElementById('inp-start').value;
-  const end = document.getElementById('inp-end').value;
   const memo = document.getElementById('inp-memo').value.trim();
+  const slots = getSlotsFromContainer('inp-slots').filter(s => s.start || s.end);
 
-  if (!date || !workerId || !start || !end) {
-    showToast('日付・作業員・時間を入力してください', '#f87171');
+  if (!date || !workerId) {
+    showToast('日付・作業員を入力してください', '#f87171');
+    return;
+  }
+  if (slots.length === 0 || !slots.some(s => s.start)) {
+    showToast('開始時間を1つ以上入力してください', '#f87171');
     return;
   }
   const worker = state.workers.find(w => w.id === workerId);
   if (!worker) { showToast('作業員が見つかりません', '#f87171'); return; }
 
+  const minutes = slotsTotalMinutes(slots);
   state.records.push({
     id: 'r_' + Date.now(),
     date, workerId, workerName: worker.name,
     rateType: currentRateType,
-    hourlyRate, // 記録時点の時給を埋め込み
+    hourlyRate,
     workers,
     client, site, clientRate,
-    start, end, memo,
-    minutes: toMinutes(start, end)
+    slots,
+    start: slots[0].start, end: slots[0].end,
+    memo,
+    minutes
   });
   saveData();
   createSnapshot(`記録追加: ${formatDate(date)} ${worker.name}`);
+  renderRecords();
+  renderStats();
+  updateUnfinishedBanner();
   showToast('✅ 保存しました！');
 
   document.getElementById('inp-worker').value = '';
@@ -1098,10 +1291,8 @@ function saveRecord() {
   document.getElementById('inp-client').value = '';
   document.getElementById('inp-site').value = '';
   document.getElementById('inp-clientRate').value = '';
-  document.getElementById('inp-start').value = '';
-  document.getElementById('inp-end').value = '';
   document.getElementById('inp-memo').value = '';
-  document.getElementById('calc-time').textContent = '––';
+  resetInputSlots();
   document.querySelectorAll('#page-input .toggle-opt').forEach(x => x.classList.remove('active'));
   document.querySelector('#page-input .toggle-opt[data-rate="base"]').classList.add('active');
   currentRateType = 'base';
@@ -1141,21 +1332,25 @@ function renderRecords() {
     const w = state.workers.find(x => x.id === r.workerId);
     const wName = w ? w.name : (r.workerName || '?');
     const people = r.workers || 1;
-    // 埋め込み時給があればそれを使い、なければ作業員マスタから取得(旧データ互換)
+    const slots = getRecordSlots(r);
+    const minutes = slotsTotalMinutes(slots);
+    const unfinished = hasUnfinishedSlot(r);
     const rate = r.hourlyRate != null && r.hourlyRate !== undefined
       ? r.hourlyRate
       : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
-    const salary = Math.round(rate * people * r.minutes / 60);
+    const salary = Math.round(rate * people * minutes / 60);
     const billingRate = r.clientRate > 0 ? r.clientRate : rate;
-    const billing = Math.round(billingRate * people * r.minutes / 60);
+    const billing = Math.round(billingRate * people * minutes / 60);
+    const slotBadge = slots.length > 1 ? ` <span style="font-size:12px;color:var(--accent2);font-weight:700">[${slots.length}件]</span>` : '';
     return `
       <div class="record-item" onclick="openEdit('${r.id}')">
         <div class="record-top">
           <div class="record-date">${formatDate(r.date)}</div>
-          <div class="record-hours">${fmtMinutes(r.minutes)}</div>
+          <div class="record-hours">${minutes > 0 ? fmtMinutes(minutes) : '––'}${slotBadge}</div>
         </div>
-        <div class="record-meta">${esc(wName)}　${r.start}〜${r.end}${people > 1 ? `　👥${people}人` : ''}</div>
+        <div class="record-meta">${esc(wName)}　${formatSlotsRange(slots)}${people > 1 ? `　👥${people}人` : ''}</div>
         <div class="record-tags">
+          ${unfinished ? `<span class="tag tag-red">⚠ 未終了</span>` : ''}
           ${r.site ? `<span class="tag tag-teal">📍${esc(r.site)}</span>` : ''}
           ${r.client ? `<span class="tag tag-blue">💴${esc(r.client)}</span>` : ''}
           <span class="tag ${r.rateType === 'special' ? 'tag-warn' : 'tag-green'}">${r.rateType === 'special' ? '⚡特別' : '🔵基本'}¥${rate.toLocaleString()}</span>
@@ -1166,6 +1361,7 @@ function renderRecords() {
       </div>
     `;
   }).join('');
+  updateUnfinishedBanner();
 }
 
 function renderStats() {
@@ -1176,8 +1372,24 @@ function renderStats() {
     const [y, m] = r.date.split('-').map(Number);
     return y === yr && m === mo;
   });
+  // 各レコードの実効分数を事前計算（スロットから集計、レコード本体は変更しない）
+  const effMinutes = new Map();
+  const eff = r => effMinutes.get(r.id) || 0;
+  filtered.forEach(r => { effMinutes.set(r.id, slotsTotalMinutes(getRecordSlots(r))); });
 
-  const totalMins = filtered.reduce((s, r) => s + (r.minutes || 0), 0);
+  // 未終了の警告
+  const unfinishedCount = filtered.filter(hasUnfinishedSlot).length;
+  const noticeEl = document.getElementById('stats-unfinished-notice');
+  if (noticeEl) {
+    if (unfinishedCount > 0) {
+      noticeEl.style.display = 'block';
+      noticeEl.innerHTML = `<div class="stats-notice">※ 未終了の記録が ${unfinishedCount}件 含まれます（終了時間を入力すると集計に反映されます）</div>`;
+    } else {
+      noticeEl.style.display = 'none';
+    }
+  }
+
+  const totalMins = filtered.reduce((s, r) => s + eff(r), 0);
   const totalDays = filtered.length;
   let totalSalary = 0, totalBilling = 0;
   filtered.forEach(r => {
@@ -1186,9 +1398,9 @@ function renderStats() {
     const rate = r.hourlyRate != null && r.hourlyRate !== undefined
       ? r.hourlyRate
       : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
-    totalSalary += Math.round(rate * people * r.minutes / 60);
+    totalSalary += Math.round(rate * people * eff(r) / 60);
     const billingRate = r.clientRate > 0 ? r.clientRate : rate;
-    totalBilling += Math.round(billingRate * people * r.minutes / 60);
+    totalBilling += Math.round(billingRate * people * eff(r) / 60);
   });
 
   document.getElementById('stats-summary').innerHTML = `
@@ -1213,13 +1425,13 @@ function renderStats() {
     const people = r.workers || 1;
     const key = r.workerId || '_unknown';
     if (!byPerson[key]) byPerson[key] = { name: w ? w.name : (r.workerName || '不明'), mins: 0, salary: 0, base: 0, special: 0 };
-    byPerson[key].mins += (r.minutes || 0) * people;
+    byPerson[key].mins += eff(r) * people;
     const rate = r.hourlyRate != null && r.hourlyRate !== undefined
       ? r.hourlyRate
       : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
-    byPerson[key].salary += Math.round(rate * people * r.minutes / 60);
-    if (r.rateType === 'special') byPerson[key].special += (r.minutes || 0) * people;
-    else byPerson[key].base += (r.minutes || 0) * people;
+    byPerson[key].salary += Math.round(rate * people * eff(r) / 60);
+    if (r.rateType === 'special') byPerson[key].special += eff(r) * people;
+    else byPerson[key].base += eff(r) * people;
   });
   const personEntries = Object.values(byPerson).sort((a,b) => b.salary - a.salary);
   document.getElementById('person-rows').innerHTML = personEntries.length === 0
@@ -1247,8 +1459,8 @@ function renderStats() {
     const billingRate = r.clientRate > 0 ? r.clientRate : rate;
     const key = r.site || '(未設定)';
     if (!bySite[key]) bySite[key] = { mins: 0, billing: 0, count: 0 };
-    bySite[key].mins += (r.minutes || 0) * people;
-    bySite[key].billing += Math.round(billingRate * people * r.minutes / 60);
+    bySite[key].mins += eff(r) * people;
+    bySite[key].billing += Math.round(billingRate * people * eff(r) / 60);
     bySite[key].count += 1;
   });
   const siteEntries = Object.entries(bySite).sort((a,b) => b[1].billing - a[1].billing);
@@ -1277,8 +1489,8 @@ function renderStats() {
     const billingRate = r.clientRate > 0 ? r.clientRate : rate;
     const key = r.client || '(未設定)';
     if (!byClient[key]) byClient[key] = { mins: 0, billing: 0, count: 0 };
-    byClient[key].mins += (r.minutes || 0) * people;
-    byClient[key].billing += Math.round(billingRate * people * r.minutes / 60);
+    byClient[key].mins += eff(r) * people;
+    byClient[key].billing += Math.round(billingRate * people * eff(r) / 60);
     byClient[key].count += 1;
   });
   const clientEntries = Object.entries(byClient).sort((a,b) => b[1].billing - a[1].billing);
@@ -1305,17 +1517,14 @@ function openEdit(id) {
   document.getElementById('edit-date').value = r.date;
   document.getElementById('edit-worker').value = r.workerId || '';
   document.getElementById('edit-workers').value = r.workers || 1;
-  // 埋め込み時給があればそれを、なければ作業員マスタから取得
   const w = state.workers.find(x => x.id === r.workerId);
   const fallbackRate = w ? ((r.rateType || 'base') === 'special' ? w.specialRate : w.baseRate) : 0;
   document.getElementById('edit-hourlyRate').value = (r.hourlyRate != null && r.hourlyRate !== undefined) ? r.hourlyRate : (fallbackRate || '');
   document.getElementById('edit-client').value = r.client || '';
   document.getElementById('edit-site').value = r.site || '';
   document.getElementById('edit-clientRate').value = r.clientRate || '';
-  document.getElementById('edit-start').value = r.start || '';
-  document.getElementById('edit-end').value = r.end || '';
   document.getElementById('edit-memo').value = r.memo || '';
-  document.getElementById('edit-calc-time').textContent = computeMinutes(r.start, r.end);
+  setEditSlots(getRecordSlots(r));
   editCurrentRateType = r.rateType || 'base';
   document.querySelectorAll('#edit-modal .toggle-opt').forEach(x => {
     x.classList.toggle('active', x.dataset.rate === editCurrentRateType);
@@ -1327,10 +1536,14 @@ function updateRecord() {
   if (!editingRecordId) return;
   const idx = state.records.findIndex(x => x.id === editingRecordId);
   if (idx < 0) return;
-  const start = document.getElementById('edit-start').value;
-  const end = document.getElementById('edit-end').value;
+  const slots = getSlotsFromContainer('edit-slots').filter(s => s.start || s.end);
+  if (slots.length === 0 || !slots.some(s => s.start)) {
+    showToast('開始時間を1つ以上入力してください', '#f87171');
+    return;
+  }
   const workerId = document.getElementById('edit-worker').value;
   const worker = state.workers.find(w => w.id === workerId);
+  const minutes = slotsTotalMinutes(slots);
   state.records[idx] = {
     ...state.records[idx],
     date: document.getElementById('edit-date').value,
@@ -1342,15 +1555,48 @@ function updateRecord() {
     client: document.getElementById('edit-client').value.trim(),
     site: document.getElementById('edit-site').value.trim(),
     clientRate: parseInt(document.getElementById('edit-clientRate').value) || 0,
-    start, end,
+    slots,
+    start: slots[0].start, end: slots[0].end,
     memo: document.getElementById('edit-memo').value.trim(),
-    minutes: toMinutes(start, end)
+    minutes
   };
   saveData();
   createSnapshot(`記録編集: ${formatDate(state.records[idx].date)} ${state.records[idx].workerName || ''}`);
   closeModal('edit-modal');
   renderRecords();
+  renderStats();
+  updateUnfinishedBanner();
   showToast('✅ 更新しました！');
+}
+
+function updateUnfinishedBanner() {
+  const count = state.records.filter(hasUnfinishedSlot).length;
+  // バナー
+  const banner = document.getElementById('records-unfinished-banner');
+  if (banner) {
+    if (count > 0) {
+      banner.style.display = 'block';
+      banner.innerHTML = `<div class="warning-banner">⚠️ 終了時間が未記入の記録が ${count}件 あります<br><span style="font-weight:600;font-size:12px;">記録をタップして終了時間を入れると集計に反映されます</span></div>`;
+    } else {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
+  // タブバッジ
+  const tab = document.getElementById('tab-records');
+  if (tab) {
+    let badge = tab.querySelector('.tab-badge');
+    if (count > 0) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'tab-badge';
+        tab.appendChild(badge);
+      }
+      badge.textContent = count;
+    } else if (badge) {
+      badge.remove();
+    }
+  }
 }
 
 function cleanupTrash() {
@@ -1378,21 +1624,24 @@ function renderTrash() {
     const w = state.workers.find(x => x.id === r.workerId);
     const wName = w ? w.name : (r.workerName || '?');
     const people = r.workers || 1;
+    const slots = getRecordSlots(r);
+    const minutes = slotsTotalMinutes(slots);
     const rate = r.hourlyRate != null && r.hourlyRate !== undefined
       ? r.hourlyRate
       : (w ? (r.rateType === 'special' ? w.specialRate : w.baseRate) : 0);
-    const salary = Math.round(rate * people * r.minutes / 60);
+    const salary = Math.round(rate * people * minutes / 60);
     // 削除から何日経過か、残り何日か
     const delDate = r.deletedAt ? new Date(r.deletedAt) : new Date();
     const daysSince = Math.floor((Date.now() - delDate.getTime()) / (24*60*60*1000));
     const daysLeft = TRASH_RETENTION_DAYS - daysSince;
+    const slotBadge = slots.length > 1 ? ` <span style="font-size:12px;color:var(--accent2);font-weight:700">[${slots.length}件]</span>` : '';
     return `
       <div class="record-item" style="opacity:0.85">
         <div class="record-top">
           <div class="record-date">${formatDate(r.date)}</div>
-          <div class="record-hours">${fmtMinutes(r.minutes)}</div>
+          <div class="record-hours">${minutes > 0 ? fmtMinutes(minutes) : '––'}${slotBadge}</div>
         </div>
-        <div class="record-meta">${esc(wName)}　${r.start}〜${r.end}${people > 1 ? `　👥${people}人` : ''}</div>
+        <div class="record-meta">${esc(wName)}　${formatSlotsRange(slots)}${people > 1 ? `　👥${people}人` : ''}</div>
         <div class="record-tags">
           ${r.site ? `<span class="tag tag-teal">📍${esc(r.site)}</span>` : ''}
           ${r.client ? `<span class="tag tag-blue">💴${esc(r.client)}</span>` : ''}
@@ -1420,6 +1669,8 @@ function restoreFromTrash(id) {
   saveData();
   renderTrash();
   renderRecords();
+  renderStats();
+  updateUnfinishedBanner();
   showToast('↩️ 復元しました');
 }
 
@@ -1444,7 +1695,9 @@ function deleteRecord() {
   createSnapshot(`記録削除: ${formatDate(rec.date)} ${rec.workerName || ''}`);
   closeModal('edit-modal');
   renderRecords();
+  renderStats();
   renderTrash();
+  updateUnfinishedBanner();
   showToast('🗑 ゴミ箱に移動しました', '#c81e1e');
 }
 
@@ -1454,7 +1707,10 @@ function renderWorkersSettings() {
     container.innerHTML = `<div class="empty"><div class="empty-icon">👷</div><div class="empty-text">作業員が登録されていません<br>上の「+追加」から登録してください</div></div>`;
     return;
   }
-  container.innerHTML = state.workers.map(w => `
+  container.innerHTML = state.workers.map(w => {
+    const baseMin = (w.baseRate || 0) > 0 ? `≒ 分給${Math.round((w.baseRate || 0) / 60)}円` : '';
+    const specMin = (w.specialRate || 0) > 0 ? `≒ 分給${Math.round((w.specialRate || 0) / 60)}円` : '';
+    return `
     <div class="worker-item" onclick="openWorkerEdit('${w.id}')">
       <div class="worker-item-top">
         <span class="worker-item-name">👷 ${esc(w.name)}</span>
@@ -1464,14 +1720,25 @@ function renderWorkersSettings() {
         <div class="rate-box">
           <div class="rate-label">🔵 基本時給</div>
           <div class="rate-value">¥${(w.baseRate || 0).toLocaleString()}</div>
+          <div class="minute-rate-hint">${baseMin}</div>
         </div>
         <div class="rate-box">
           <div class="rate-label">⚡ 特別時給</div>
           <div class="rate-value">¥${(w.specialRate || 0).toLocaleString()}</div>
+          <div class="minute-rate-hint">${specMin}</div>
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+function updateMinuteRateHint(which) {
+  const inputId = which === 'base' ? 'worker-baseRate' : 'worker-specialRate';
+  const hintId = which === 'base' ? 'worker-baseRate-hint' : 'worker-specialRate-hint';
+  const v = parseInt(document.getElementById(inputId).value) || 0;
+  const el = document.getElementById(hintId);
+  if (el) el.textContent = v > 0 ? `≒ 分給${Math.round(v / 60)}円` : '';
 }
 
 function openWorkerModal() {
@@ -1481,6 +1748,8 @@ function openWorkerModal() {
   document.getElementById('worker-baseRate').value = '';
   document.getElementById('worker-specialRate').value = '';
   document.getElementById('worker-delete-btn').style.display = 'none';
+  updateMinuteRateHint('base');
+  updateMinuteRateHint('special');
   document.getElementById('worker-modal').classList.add('open');
 }
 
@@ -1493,6 +1762,8 @@ function openWorkerEdit(id) {
   document.getElementById('worker-baseRate').value = w.baseRate || '';
   document.getElementById('worker-specialRate').value = w.specialRate || '';
   document.getElementById('worker-delete-btn').style.display = 'block';
+  updateMinuteRateHint('base');
+  updateMinuteRateHint('special');
   document.getElementById('worker-modal').classList.add('open');
 }
 
